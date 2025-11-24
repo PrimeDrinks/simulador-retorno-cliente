@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulador de Cliente - Pães, Faturamento, Lucro e Sacas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 1.5rem;
+      color: #222;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+    }
+    h2 {
+      margin-top: 1.4rem;
+      margin-bottom: 0.4rem;
+      font-size: 1.0rem;
+      border-left: 4px solid #f0b400;
+      padding-left: 0.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem 1rem;
+      margin-bottom: 0.8rem;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .field label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #444;
+    }
+    .field small {
+      font-size: 0.7rem;
+      color: #777;
+    }
+    .field input {
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.9rem;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: #f0b400;
+      box-shadow: 0 0 0 2px rgba(240,180,0,0.2);
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.6rem;
+    }
+    .card {
+      background: #fafafa;
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid #eee;
+    }
+    .card strong {
+      display: block;
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 0.2rem;
+    }
+    .card span.value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #222;
+    }
+    .card span.desc {
+      display: block;
+      font-size: 0.7rem;
+      color: #777;
+      margin-top: 0.15rem;
+    }
+    .footer-note {
+      margin-top: 1rem;
+      font-size: 0.7rem;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Simulador de Cliente – Pães, Faturamento, Lucro e Sacas</h1>
+    <p style="font-size:0.8rem;color:#555;">
+      Informe quantos pães o cliente pega por dia, o preço de venda e o custo por pão.
+      O sistema calcula <b>pães, faturamento, lucro</b> e também <b>quantas sacas de farinha (1 saca = 1.550 pães)</b>
+      são necessárias por dia, por semana (7 dias) e por mês (30 dias).
+    </p>
+
+    <!-- ENTRADAS -->
+    <h2>01. Dados do Cliente</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="qtdDia">Total de pães por dia</label>
+        <input id="qtdDia" type="text" value="0" />
+        <small>Ex.: 180 pães/dia.</small>
+      </div>
+      <div class="field">
+        <label for="paesPorSaca">Pães por saca de farinha</label>
+        <input id="paesPorSaca" type="text" value="1550" />
+        <small>Fixado em 1.550, altere se mudar o rendimento.</small>
+      </div>
+    </div>
+
+    <h2>02. Custos e Lucros por Pão</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="precoVenda">Preço de venda (R$/pão)</label>
+        <input id="precoVenda" type="text" value="0,0" />
+        <small>Preço cobrado do cliente.</small>
+      </div>
+      <div class="field">
+        <label for="custoPao">Custo do pão (R$/pão)</label>
+        <input id="custoPao" type="text" value="0,0" />
+        <small>Inclui ingredientes, embalagem, mão de obra, etc.</small>
+      </div>
+    </div>
+
+    <!-- RESULTADOS: QUANTIDADE, FATURAMENTO, SACAS -->
+    <h2>Resultados – Quantidade, Faturamento e Sacas</h2>
+    <div class="cards">
+      <div class="card">
+        <strong>Total Pães – Dia</strong>
+        <span class="value" id="qtdDiaOut">-</span>
+      </div>
+      <div class="card">
+        <strong>Faturamento Diário (R$)</strong>
+        <span class="value" id="fatDia">-</span>
+      </div>
+      <div class="card">
+        <strong>Sacas necessárias – Dia</strong>
+        <span class="value" id="sacasDia">-</span>
+        <span class="desc">Pães do cliente / pães por saca.</span>
+      </div>
+
+      <div class="card">
+        <strong>Total Pães – Semana (7 dias)</strong>
+        <span class="value" id="qtdSemana">-</span>
+      </div>
+      <div class="card">
+        <strong>Faturamento Semanal (R$)</strong>
+        <span class="value" id="fatSemana">-</span>
+      </div>
+      <div class="card">
+        <strong>Sacas necessárias – Semana</strong>
+        <span class="value" id="sacasSemana">-</span>
+      </div>
+
+      <div class="card">
+        <strong>Total Pães – Mês (30 dias)</strong>
+        <span class="value" id="qtdMes">-</span>
+      </div>
+      <div class="card">
+        <strong>Faturamento Mensal (R$)</strong>
+        <span class="value" id="fatMes">-</span>
+      </div>
+      <div class="card">
+        <strong>Sacas necessárias – Mês</strong>
+        <span class="value" id="sacasMes">-</span>
+      </div>
+    </div>
+
+    <!-- RESULTADOS: LUCROS -->
+    <h2>Resultados – Lucro e Margem</h2>
+    <div class="cards">
+      <div class="card">
+        <strong>Lucro por Pão (R$)</strong>
+        <span class="value" id="lucroPao">-</span>
+        <span class="desc">Preço de venda − custo do pão.</span>
+      </div>
+      <div class="card">
+        <strong>Margem (%)</strong>
+        <span class="value" id="margem">% -</span>
+        <span class="desc">Lucro por pão / preço de venda.</span>
+      </div>
+
+      <div class="card">
+        <strong>Lucro Diário (R$)</strong>
+        <span class="value" id="lucroDia">-</span>
+      </div>
+      <div class="card">
+        <strong>Lucro Semanal (R$)</strong>
+        <span class="value" id="lucroSemana">-</span>
+      </div>
+      <div class="card">
+        <strong>Lucro Mensal (R$)</strong>
+        <span class="value" id="lucroMes">-</span>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      Obs.: Se quiser ajustar o custo para já incluir impostos ou fixos rateados, altere diretamente o campo “Custo do Pão”.
+    </p>
+  </div>
+
+  <script>
+    function parseNumber(str) {
+      if (!str) return 0;
+      str = String(str).trim();
+      // Formato BR -> padrão JS
+      str = str.replace(/\./g, '').replace(',', '.');
+      const n = parseFloat(str);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function fmtMoney(n, dec = 2) {
+      return n.toLocaleString('pt-BR', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function fmtInt(n) {
+      return Math.round(n).toLocaleString('pt-BR');
+    }
+
+    function calcularCliente() {
+      const qtdDia      = parseNumber(document.getElementById('qtdDia').value);
+      const paesPorSaca = parseNumber(document.getElementById('paesPorSaca').value);
+      const preco       = parseNumber(document.getElementById('precoVenda').value);
+      const custo       = parseNumber(document.getElementById('custoPao').value);
+
+      // Quantidades
+      const qtdSemana = qtdDia * 7;
+      const qtdMes    = qtdDia * 30;
+
+      // Faturamentos
+      const fatDia    = qtdDia * preco;
+      const fatSemana = qtdSemana * preco;
+      const fatMes    = qtdMes * preco;
+
+      // Lucros por pão
+      const lucroPao  = preco - custo;
+      const margem    = preco > 0 ? (lucroPao / preco) * 100 : 0;
+
+      // Lucros totais
+      const lucroDia    = lucroPao * qtdDia;
+      const lucroSemana = lucroPao * qtdSemana;
+      const lucroMes    = lucroPao * qtdMes;
+
+      // Sacas necessárias
+      let sacasDia = 0;
+      let sacasSemana = 0;
+      let sacasMes = 0;
+      if (paesPorSaca > 0) {
+        sacasDia    = qtdDia / paesPorSaca;
+        sacasSemana = qtdSemana / paesPorSaca;
+        sacasMes    = qtdMes / paesPorSaca;
+      }
+
+      // Saída – quantidades e faturamento
+      document.getElementById('qtdDiaOut').textContent   = fmtInt(qtdDia);
+      document.getElementById('fatDia').textContent      = "R$ " + fmtMoney(fatDia);
+
+      document.getElementById('qtdSemana').textContent   = fmtInt(qtdSemana);
+      document.getElementById('fatSemana').textContent   = "R$ " + fmtMoney(fatSemana);
+
+      document.getElementById('qtdMes').textContent      = fmtInt(qtdMes);
+      document.getElementById('fatMes').textContent      = "R$ " + fmtMoney(fatMes);
+
+      // Sacas (com 2 casas decimais)
+      document.getElementById('sacasDia').textContent    = fmtMoney(sacasDia, 2);
+      document.getElementById('sacasSemana').textContent = fmtMoney(sacasSemana, 2);
+      document.getElementById('sacasMes').textContent    = fmtMoney(sacasMes, 2);
+
+      // Lucros e margem
+      document.getElementById('lucroPao').textContent    = "R$ " + fmtMoney(lucroPao, 4);
+      document.getElementById('margem').textContent      = fmtMoney(margem, 1) + " %";
+
+      document.getElementById('lucroDia').textContent    = "R$ " + fmtMoney(lucroDia);
+      document.getElementById('lucroSemana').textContent = "R$ " + fmtMoney(lucroSemana);
+      document.getElementById('lucroMes').textContent    = "R$ " + fmtMoney(lucroMes);
+    }
+
+    document.addEventListener('input', function (e) {
+      if (e.target.tagName === 'INPUT') {
+        calcularCliente();
+      }
+    });
+
+    // Primeira execução
+    calcularCliente();
+  </script>
+</body>
+</html>
